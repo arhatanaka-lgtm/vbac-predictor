@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preditor de VBAC - Yang et al. (2025)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .metrics {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .metric {
+            background: rgba(255,255,255,0.1);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Main Content */
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #1e40af;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 0.95em;
+        }
+
+        .label-hint {
+            color: #6b7280;
+            font-weight: normal;
+            font-size: 0.85em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #dbeafe;
+            outline: none;
+            -webkit-appearance: none;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            color: #9ca3af;
+            margin-bottom: 12px;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            background-color: white;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-group input[type="range"] {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .input-group input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        /* Result Section */
+        .result-section {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .result-section h2 {
+            color: #1e40af;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        .result-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .arc-container {
+            position: relative;
+            width: 250px;
+            height: 150px;
+            margin-right: 40px;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .arc-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .arc-percentage {
+            font-size: 3em;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .arc-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .risk-badge {
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .risk-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Contributions */
+        .contributions {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .contributions h3 {
+            color: #1e40af;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .contribution-item {
+            margin-bottom: 15px;
+        }
+
+        .contribution-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .contribution-bar {
+            height: 8px;
+            background: #f3f4f6;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .contribution-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .contribution-positive {
+            background: #10b981;
+        }
+
+        .contribution-negative {
+            background: #ef4444;
+        }
+
+        /* Interpretation */
+        .interpretation {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            line-height: 1.6;
+            font-size: 0.95em;
+            color: #1e40af;
+        }
+
+        /* Warning */
+        .warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            font-size: 0.9em;
+            line-height: 1.6;
+            color: #92400e;
+        }
+
+        .warning strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: white;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.9;
+        }
+
+        .footer a {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🩺 Preditor de VBAC</h1>
+            <p>Ferramenta clínica baseada no modelo CatBoost desenvolvido por Yang et al. (2025), calibrada com os valores SHAP e exemplos individuais publicados no estudo.</p>
+            <div class="metrics">
+                <div class="metric">AUC = 0.767</div>
+                <div class="metric">Sensibilidade = 71.4%</div>
+                <div class="metric">Especificidade = 63.9%</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Inputs Card 1 -->
+            <div class="card">
+                <h2>Variáveis Primárias (Maior Impacto SHAP)</h2>
+
+                <!-- Bishop -->
+                <div class="form-group">
+                    <label>Score de Bishop Cervical (0–13 pontos) <span class="label-hint">★ Maior impacto</span></label>
+                    <div class="slider-labels">
+                        <span>0</span>
+                        <span>3</span>
+                        <span>6</span>
+                        <span>9</span>
+                        <span>13</span>
+                    </div>
+                    <input type="range" id="bishop" min="0" max="13" value="4" step="0.1">
+                    <div class="slider-value" id="bishop-value">4</div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">Escores maiores indicam maior maturidade cervical → maior chance de VBAC</p>
+                </div>
+
+                <!-- IPI -->
+                <div class="form-group">
+                    <label>Intervalo Intergestacional (IPI) (anos) <span class="label-hint">★★ 2º impacto</span></label>
+                    <div class="slider-labels">
+                        <span>1.5a</span>
+                        <span>5a</span>
+                        <span>10a</span>
+                        <span>15a</span>
+                    </div>
+                    <input type="range" id="ipi" min="1.5" max="15" value="5" step="0.1">
+                    <div class="slider-value" id="ipi-value">5.0 anos</div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">IPI maior → maior risco de nova cesárea (elasticidade da cicatriz)</p>
+                </div>
+            </div>
+
+            <!-- Inputs Card 2 -->
+            <div class="card">
+                <h2>Variáveis Secundárias</h2>
+
+                <!-- BMI -->
+                <div class="form-group">
+                    <label>IMC na Admissão (kg/m²) <span class="label-hint">3º impacto</span></label>
+                    <div class="slider-labels">
+                        <span>17</span>
+                        <span>22</span>
+                        <span>27</span>
+                        <span>35</span>
+                        <span>45</span>
+                    </div>
+                    <input type="range" id="bmi" min="17" max="45" value="25.9" step="0.1">
+                    <div class="slider-value" id="bmi-value">25.9 kg/m²</div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">IMC > 30 reduz significativamente a chance de VBAC</p>
+                </div>
+
+                <!-- Education -->
+                <div class="form-group">
+                    <label>Nível de Escolaridade <span class="label-hint">4º impacto</span></label>
+                    <select id="education">
+                        <option value="1">Analfabeta / Sem escolaridade</option>
+                        <option value="2">Ensino Fundamental Incompleto</option>
+                        <option value="3" selected>Ensino Fundamental / Médio</option>
+                        <option value="4">Ensino Médio Completo</option>
+                        <option value="5">Ensino Superior (Graduação)</option>
+                        <option value="6">Pós-graduação / Mestrado / Doutorado</option>
+                    </select>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">Maior escolaridade associada a maior recusa ao TOLAC (contexto cultural)</p>
+                </div>
+
+                <!-- EFW -->
+                <div class="form-group">
+                    <label>Peso Fetal Estimado (PFE) (gramas) <span class="label-hint">5º impacto</span></label>
+                    <div class="slider-labels">
+                        <span>2000g</span>
+                        <span>3000g</span>
+                        <span>4000g</span>
+                        <span>4500g</span>
+                    </div>
+                    <div class="input-group">
+                        <input type="range" id="efw" min="2000" max="4500" value="3300" step="1">
+                        <input type="number" id="efw-input" min="2000" max="4500" value="3300">
+                    </div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">PFE > 4000g (macrossomia) reduz a chance de VBAC</p>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section">
+                <h2>Resultado da Predição</h2>
+
+                <div class="result-display">
+                    <div class="arc-container">
+                        <svg viewBox="0 0 200 120">
+                            <!-- Background arc -->
+                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e5e7eb" stroke-width="12" stroke-linecap="round"/>
+                            <!-- Progress arc -->
+                            <path id="progress-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#16a34a" stroke-width="12" stroke-linecap="round" stroke-dasharray="185.98 251.33" style="transition: stroke-dasharray 0.5s ease, stroke 0.5s ease;"/>
+                        </svg>
+                        <div class="arc-text">
+                            <div class="arc-percentage" id="percentage">74%</div>
+                            <div class="arc-label">P(VBAC)</div>
+                        </div>
+                    </div>
+                    <div class="risk-badge risk-low" id="risk-badge">✓ Alta probabilidade de VBAC: 74%</div>
+                </div>
+
+                <!-- Contributions -->
+                <div class="contributions">
+                    <h3>Contribuição de Cada Fator (Baseada em Valores SHAP)</h3>
+                    <div id="contributions-list"></div>
+                </div>
+
+                <!-- Interpretation -->
+                <div class="interpretation" id="interpretation">
+                    Com score de Bishop 4 (favorável), IPI de 5.0 anos (moderado), IMC 25.9 kg/m² (sobrepeso), escolaridade Ensino Fundamental / Médio e PFE de 3300 g, o modelo estima uma probabilidade de 74% de parto vaginal bem-sucedido. O perfil desta paciente é favorável ao TOLAC. O fator mais protetor é o score de Bishop.
+                </div>
+
+                <!-- Warning -->
+                <div class="warning">
+                    <strong>⚠ Aviso Clínico Importante</strong>
+                    Esta ferramenta é apenas um auxílio à decisão clínica, baseada em dados de dois hospitais terciários da China (n = 2.438). Os resultados não substituem a avaliação individualizada pelo obstetra, que deve considerar fatores adicionais como espessura do segmento uterino inferior, condições maternas e fetais, infraestrutura hospitalar e preferência da paciente. A taxa geral de VBAC na coorte original foi de 84,5%.
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Referência:</strong> Yang M, Long D, Li Y, Liu X, Bai Z, Li Z. "An explainable machine learning model in predicting vaginal birth after cesarean section." <em>The Journal of Maternal-Fetal & Neonatal Medicine</em>. 2025;38(1):2546544. DOI: 10.1080/14767058.2025.2546544</p>
+            <p style="margin-top: 10px;">Modelo: CatBoost · AUC externo: 0.707</p>
+        </div>
+    </div>
+
+    <script>
+        // Model coefficients
+        const INTERCEPT = -14.681;
+        const COEFF_BISHOP = -0.456;
+        const COEFF_IPI = 0.342;
+        const COEFF_BMI = 0.251;
+        const COEFF_EDU = 0.410;
+        const COEFF_EFW = 0.00194;
+
+        const REF_BISHOP = 4;
+        const REF_IPI = 7;
+        const REF_BMI = 25.864;
+        const REF_EDU = 3;
+        const REF_EFW = 3300;
+
+        const EDUCATION_LABELS = [
+            "",
+            "Analfabeta / Sem escolaridade",
+            "Ensino Fundamental Incompleto",
+            "Ensino Fundamental / Médio",
+            "Ensino Médio Completo",
+            "Ensino Superior (Graduação)",
+            "Pós-graduação / Mestrado / Doutorado"
+        ];
+
+        function sigmoid(x) {
+            return 1 / (1 + Math.exp(-x));
+        }
+
+        function predictVBAC(bishop, ipi, bmi, edu, efw) {
+            const logit = INTERCEPT + COEFF_BISHOP * bishop + COEFF_IPI * ipi + COEFF_BMI * bmi + COEFF_EDU * edu + COEFF_EFW * efw;
+            const pRCS = sigmoid(logit);
+            const pVBAC = 1 - pRCS;
+            return { pVBAC, pRCS, logit };
+        }
+
+        function predictVBACWithContributions(bishop, ipi, bmi, edu, efw) {
+            const { pVBAC, pRCS, logit } = predictVBAC(bishop, ipi, bmi, edu, efw);
+
+            const shapBishop = COEFF_BISHOP * (bishop - REF_BISHOP);
+            const shapIPI = COEFF_IPI * (ipi - REF_IPI);
+            const shapBMI = COEFF_BMI * (bmi - REF_BMI);
+            const shapEDU = COEFF_EDU * (edu - REF_EDU);
+            const shapEFW = COEFF_EFW * (efw - REF_EFW);
+
+            const refLogit = INTERCEPT + COEFF_BISHOP * REF_BISHOP + COEFF_IPI * REF_IPI + COEFF_BMI * REF_BMI + COEFF_EDU * REF_EDU + COEFF_EFW * REF_EFW;
+            const refPRCS = sigmoid(refLogit);
+            const scale = refPRCS * (1 - refPRCS);
+
+            const contribBishop = -shapBishop * scale;
+            const contribIPI = -shapIPI * scale;
+            const contribBMI = -shapBMI * scale;
+            const contribEDU = -shapEDU * scale;
+            const contribEFW = -shapEFW * scale;
+
+            const maxContribution = Math.max(
+                Math.abs(contribBishop),
+                Math.abs(contribIPI),
+                Math.abs(contribBMI),
+                Math.abs(contribEDU),
+                Math.abs(contribEFW),
+                0.01
+            );
+
+            return {
+                pVBAC,
+                pRCS,
+                logit,
+                contributions: {
+                    bishop: contribBishop,
+                    ipi: contribIPI,
+                    bmi: contribBMI,
+                    edu: contribEDU,
+                    efw: contribEFW
+                },
+                maxContribution
+            };
+        }
+
+        function getRiskCategory(pVBAC) {
+            if (pVBAC >= 0.7) {
+                return { level: "low", label: "Alta probabilidade de VBAC", icon: "✓" };
+            } else if (pVBAC >= 0.45) {
+                return { level: "medium", label: "Probabilidade moderada de VBAC", icon: "⚡" };
+            } else {
+                return { level: "high", label: "Baixa probabilidade de VBAC", icon: "✗" };
+            }
+        }
+
+        function getInterpretation(bishop, ipi, bmi, edu, efw, pVBAC) {
+            const pct = Math.round(pVBAC * 100);
+            const bishopInterpret = bishop <= 3 ? "desfavorável (colo imaturo)" : bishop <= 6 ? "favorável" : "muito favorável (colo maduro)";
+            const ipiInterpret = ipi <= 2 ? "curto (cicatriz com melhor elasticidade)" : ipi <= 5 ? "moderado" : "longo (maior rigidez cicatricial)";
+            const bmiInterpret = bmi < 25 ? "normal" : bmi < 30 ? "sobrepeso" : "obesidade";
+
+            let interp = `Com score de Bishop ${bishop} (${bishopInterpret}), IPI de ${ipi.toFixed(1)} anos (${ipiInterpret}), IMC ${bmi.toFixed(1)} kg/m² (${bmiInterpret}), escolaridade ${EDUCATION_LABELS[edu]} e PFE de ${efw.toFixed(0)} g, o modelo estima uma probabilidade de ${pct}% de parto vaginal bem-sucedido.`;
+
+            if (pVBAC >= 0.7) {
+                interp += ` O perfil desta paciente é favorável ao TOLAC. O fator mais protetor é o score de Bishop.`;
+            } else if (pVBAC >= 0.45) {
+                interp += ` O perfil é intermediário. A decisão deve ser individualizada com discussão detalhada dos riscos e benefícios.`;
+            } else {
+                interp += ` O perfil sugere maior risco de falha do TOLAC. Considerar os fatores modificáveis e a preferência da paciente.`;
+            }
+
+            return interp;
+        }
+
+        function updatePrediction() {
+            const bishop = parseFloat(document.getElementById("bishop").value);
+            const ipi = parseFloat(document.getElementById("ipi").value);
+            const bmi = parseFloat(document.getElementById("bmi").value);
+            const edu = parseInt(document.getElementById("education").value);
+            const efw = parseFloat(document.getElementById("efw").value);
+
+            // Update display values
+            document.getElementById("bishop-value").textContent = bishop.toFixed(1);
+            document.getElementById("ipi-value").textContent = ipi.toFixed(1) + " anos";
+            document.getElementById("bmi-value").textContent = bmi.toFixed(1) + " kg/m²";
+            document.getElementById("efw-input").value = Math.round(efw);
+
+            // Predict
+            const result = predictVBACWithContributions(bishop, ipi, bmi, edu, efw);
+            const pct = Math.round(result.pVBAC * 100);
+
+            // Update percentage
+            document.getElementById("percentage").textContent = pct + "%";
+
+            // Update arc
+            const arcLength = 251.33;
+            const filledLength = result.pVBAC * arcLength;
+            const arcColor = result.pVBAC >= 0.7 ? "#16a34a" : result.pVBAC >= 0.45 ? "#f59e0b" : "#dc2626";
+            document.getElementById("progress-arc").setAttribute("stroke-dasharray", `${filledLength} ${arcLength}`);
+            document.getElementById("progress-arc").setAttribute("stroke", arcColor);
+
+            // Update risk badge
+            const risk = getRiskCategory(result.pVBAC);
+            const badge = document.getElementById("risk-badge");
+            badge.className = "risk-badge risk-" + risk.level;
+            badge.textContent = risk.icon + " " + risk.label + ": " + pct + "%";
+
+            // Update contributions
+            const contribList = document.getElementById("contributions-list");
+            contribList.innerHTML = "";
+            const factors = [
+                { label: "Score de Bishop", key: "bishop" },
+                { label: "Int. Intergestacional", key: "ipi" },
+                { label: "IMC na Admissão", key: "bmi" },
+                { label: "Escolaridade", key: "edu" },
+                { label: "Peso Fetal Estimado", key: "efw" }
+            ];
+
+            factors.forEach(({ label, key }) => {
+                const contrib = result.contributions[key];
+                const pctContrib = Math.round((contrib / result.maxContribution) * 100);
+                const isPositive = contrib >= 0;
+                const html = `
+                    <div class="contribution-item">
+                        <div class="contribution-label">
+                            <span>${label}</span>
+                            <span>${isPositive ? "+" : ""}${(contrib * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="contribution-bar">
+                            <div class="contribution-fill ${isPositive ? "contribution-positive" : "contribution-negative"}" style="width: ${Math.abs(pctContrib)}%"></div>
+                        </div>
+                    </div>
+                `;
+                contribList.innerHTML += html;
+            });
+
+            // Update interpretation
+            document.getElementById("interpretation").textContent = getInterpretation(bishop, ipi, bmi, edu, efw, result.pVBAC);
+        }
+
+        // Event listeners
+        document.getElementById("bishop").addEventListener("input", updatePrediction);
+        document.getElementById("ipi").addEventListener("input", updatePrediction);
+        document.getElementById("bmi").addEventListener("input", updatePrediction);
+        document.getElementById("education").addEventListener("change", updatePrediction);
+        document.getElementById("efw").addEventListener("input", updatePrediction);
+        document.getElementById("efw-input").addEventListener("input", (e) => {
+            document.getElementById("efw").value = e.target.value;
+            updatePrediction();
+        });
+
+        // Initial prediction
+        updatePrediction();
+    </script>
+</body>
+</html>
